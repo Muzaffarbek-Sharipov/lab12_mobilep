@@ -30,3 +30,14 @@ It just asks for the next page every time.
 **Ignoring `login.password` and the hashes:** a model should only read what the app uses. Every extra key is
 one more thing that can change type or disappear and crash the parser, and passwords are data we should not even
 hold in memory or save to the database by accident. Less fields also means less to test.
+
+## Part 3
+
+**Retry keeps the seed, refresh changes it.** Retry is for "the request failed, try the same thing again", so the
+user expects the same list they were about to see, and the next pages still match. Pull to refresh means "give me
+something new", so it needs a new seed, otherwise the API would answer with exactly the same people.
+
+**No second request for details.** In Lab 11 the list endpoint returned a short version of each product and the
+full product (reviews etc.) was only at `/products/{id}`. randomuser.me returns every field of a person in the
+list already, and it has no endpoint to get one person by id at all. So the `Person` we already hold is the full
+record and we just pass it to the details screen.

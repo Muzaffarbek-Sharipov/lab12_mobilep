@@ -57,7 +57,7 @@ class PeopleApi {
 
     final Map<String, dynamic> json;
     try {
-      json = jsonDecode(response.body) as Map<String, dynamic>;
+      json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     } on FormatException {
       throw const ApiException('The server sent something that is not JSON.');
     }
