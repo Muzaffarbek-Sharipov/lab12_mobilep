@@ -6,7 +6,9 @@ import '../cubit/people_cubit.dart';
 import '../cubit/settings_cubit.dart';
 import '../widgets/error_view.dart';
 import '../widgets/person_tile.dart';
+import '../widgets/star_button.dart';
 import 'details_screen.dart';
+import 'favourites_screen.dart';
 import 'settings_screen.dart';
 
 class PeopleScreen extends StatelessWidget {
@@ -18,7 +20,13 @@ class PeopleScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('People'),
         actions: [
-          TextButton(onPressed: () {}, child: const Text('Favourites')),
+          TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const FavouritesScreen()),
+            ),
+            child: const Text('Favourites'),
+          ),
           TextButton(
             onPressed: () =>
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
@@ -82,6 +90,7 @@ class _PeopleList extends StatelessWidget {
           final person = people[i];
           return PersonTile(
             person,
+            trailing: StarButton(person),
             onTap: () =>
                 Navigator.push(context, MaterialPageRoute(builder: (_) => DetailsScreen(person))),
           );
