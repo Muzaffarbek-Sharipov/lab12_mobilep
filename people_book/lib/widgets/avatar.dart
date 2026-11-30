@@ -14,6 +14,7 @@ class Avatar extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
+        webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
         errorBuilder: (context, error, stack) => Container(
           width: size,
           height: size,

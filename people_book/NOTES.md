@@ -59,8 +59,12 @@ file, every key gets the `flutter.` prefix, for example `<boolean name="flutter.
 `<long name="flutter.page_size" value="50" />`, `<string name="flutter.seed">...</string>`. The string list is stored
 as a string with a special prefix in front of the encoded list.
 
+**What I actually saw (Chrome):** on web the values are in `localStorage` (DevTools, Application tab, Local Storage).
+Every key has the `flutter.` prefix and the value is JSON text:
+`flutter.dark_mode = true`, `flutter.page_size = 10`, `flutter.nationalities = []`, `flutter.seed = "1796014281976"`.
+
 **Uninstall and install again:** the settings are gone. The prefs file lives in the app's private folder and is
-deleted together with the app (unless Android auto backup restores it).
+deleted together with the app (unless Android auto backup restores it). In Chrome the same thing is "Clear site data": settings and favourites are gone.
 
 ## Part 5
 
@@ -85,12 +89,18 @@ uninstalling deletes all their favourites. That is exactly what I did for `note`
 page you can not find them again. The favourites screen also has to work offline. So the row must hold everything
 the screens need.
 
-**`SELECT nat, COUNT(*) FROM favourites GROUP BY nat`:** (run in App Inspection on the phone, paste here)
+**`SELECT nat, COUNT(*) FROM favourites GROUP BY nat`:** I run the app in Chrome (I have an iPhone and no Android
+Studio), so no App Inspection. The same query runs inside the app for the stats on the favourites screen. With my
+4 favourites:
 
 ```
 nat | COUNT(*)
---- | --------
+GB  | 2
+CH  | 1
+ES  | 1
 ```
+
+For a db file `dart run bin/query_db.dart <file.db> "<sql>"` runs any query from the terminal.
 
 The same query is used in the app for the statistics chips on the favourites screen (stretch goal 2, together
 with `AVG(age)`).
@@ -122,3 +132,11 @@ after reinstall). `onUpgrade` runs when the file exists and its stored version i
 crash on a name with a quote like `O'Brien`. Preference keys are constants so the getter and setter always use the
 same string: it prevents the silent bug where you save under `page_size` and read `pageSize`, get `null`, and the
 setting "forgets" itself after a restart without any error.
+
+## Something I found while testing
+
+`login.uuid` is not really unique. With the same seed, the person at position 1 always gets the same uuid,
+whatever `nat` is. `seed=abc` gives Laura (IE), with `nat=gb` it gives Leah (GB) and with `nat=us` Loretta (US),
+all three with uuid `9f07341f-...`. So after I starred people and then changed the nationalities, other people
+in the new list showed a star. Fix: changing the nationalities also saves a new seed, so it is a new list with
+new uuids.

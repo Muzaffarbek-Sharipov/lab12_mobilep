@@ -9,8 +9,11 @@ favourites in SQLite.
 
 ```
 flutter pub get
-flutter run
+flutter run -d chrome
 flutter test
 ```
 
 On Windows the database tests need `sqlite3.dll` (from sqlite.org) in the project root if it is not found.
+
+The app runs in Chrome too: on web, SQLite runs as WebAssembly (`sqflite_common_ffi_web`, files
+`web/sqlite3.wasm` and `web/sqflite_sw.js`) and shared_preferences uses `localStorage`.

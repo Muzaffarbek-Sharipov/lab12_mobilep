@@ -38,6 +38,9 @@ class SettingsCubit extends Cubit<Settings> {
     final list = [...state.nationalities];
     list.contains(code) ? list.remove(code) : list.add(code);
     await _store.setNationalities(list);
+    // randomuser gives the same uuids for the same seed whatever nat is,
+    // so a new filter needs a new seed or favourites get mixed up
+    await _store.setSeed(SettingsStore.newSeed());
     emit(state.copyWith(nationalities: list));
   }
 
