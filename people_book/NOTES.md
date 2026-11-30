@@ -41,3 +41,23 @@ something new", so it needs a new seed, otherwise the API would answer with exac
 full product (reviews etc.) was only at `/products/{id}`. randomuser.me returns every field of a person in the
 list already, and it has no endpoint to get one person by id at all. So the `Person` we already hold is the full
 record and we just pass it to the details screen.
+
+## Part 4
+
+**Belongs in shared_preferences or not**
+- Theme: yes. One small bool, read on every start before the first frame.
+- Login token: no. Preferences are a plain unencrypted file, anyone with root or a backup can read it. A token goes in secure storage (Keystore / Keychain, e.g. flutter_secure_storage).
+- 500 favourite people: no. That is structured data that we want to sort, search and count, and the whole prefs file is loaded into memory at start. That is what SQLite is for.
+- The last seed: yes. It is one short string and the app needs it at start to show the same people again.
+
+**Misspelled key in one getter:** the compiler says nothing, a key is just a `String`. The getter reads a key that
+was never written, gets `null` and returns the default. So the user changes the setting, it looks saved, but after a
+restart it is back to default. That is why the keys are `static const` and used in both getter and setter.
+
+**Where the values are on Android:** `/data/data/<package>/shared_prefs/FlutterSharedPreferences.xml`. It is an XML
+file, every key gets the `flutter.` prefix, for example `<boolean name="flutter.dark_mode" value="true" />`,
+`<long name="flutter.page_size" value="50" />`, `<string name="flutter.seed">...</string>`. The string list is stored
+as a string with a special prefix in front of the encoded list.
+
+**Uninstall and install again:** the settings are gone. The prefs file lives in the app's private folder and is
+deleted together with the app (unless Android auto backup restores it).

@@ -1,19 +1,26 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/people_api.dart';
+import '../data/settings_store.dart';
 import 'people_state.dart';
 
 export 'people_state.dart';
 
 class PeopleCubit extends Cubit<PeopleState> {
-  PeopleCubit(this._api) : super(const PeopleInitial());
+  PeopleCubit(this._api, this._settings) : super(const PeopleInitial());
 
   final PeopleApi _api;
+  final SettingsStore _settings;
 
-  Future<void> load({String seed = 'lab12'}) async {
+  Future<void> load({String? seed}) async {
+    seed ??= _settings.seed;
     emit(const PeopleLoading());
     try {
-      final page = await _api.getPeople(seed: seed);
+      final page = await _api.getPeople(
+        seed: seed,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
+      );
       if (isClosed) return;
       emit(PeopleLoaded(page.people, seed: page.seed, page: page.page));
     } on ApiException catch (e) {
@@ -23,10 +30,14 @@ class PeopleCubit extends Cubit<PeopleState> {
 
   Future<void> retry() {
     final s = state;
-    return load(seed: s is PeopleError ? s.seed : 'lab12');
+    return load(seed: s is PeopleError ? s.seed : null);
   }
 
-  Future<void> refresh() => load(seed: DateTime.now().millisecondsSinceEpoch.toString());
+  Future<void> refresh() async {
+    final seed = SettingsStore.newSeed();
+    await _settings.setSeed(seed);
+    await load(seed: seed);
+  }
 
   Future<void> loadMore() async {
     final current = state;
@@ -34,7 +45,12 @@ class PeopleCubit extends Cubit<PeopleState> {
 
     emit(PeopleLoaded(current.people, seed: current.seed, page: current.page, loadingMore: true));
     try {
-      final next = await _api.getPeople(seed: current.seed, page: current.page + 1);
+      final next = await _api.getPeople(
+        seed: current.seed,
+        page: current.page + 1,
+        results: _settings.pageSize,
+        nats: _settings.nationalities,
+      );
       if (isClosed) return;
       emit(PeopleLoaded([...current.people, ...next.people], seed: current.seed, page: next.page));
     } on ApiException {

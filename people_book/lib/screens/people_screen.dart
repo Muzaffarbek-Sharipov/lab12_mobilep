@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/people_cubit.dart';
+import '../cubit/settings_cubit.dart';
 import '../widgets/error_view.dart';
 import '../widgets/person_tile.dart';
 import 'details_screen.dart';
+import 'settings_screen.dart';
 
 class PeopleScreen extends StatelessWidget {
   const PeopleScreen({super.key});
@@ -16,18 +19,30 @@ class PeopleScreen extends StatelessWidget {
         title: const Text('People'),
         actions: [
           TextButton(onPressed: () {}, child: const Text('Favourites')),
-          TextButton(onPressed: () {}, child: const Text('Settings')),
+          TextButton(
+            onPressed: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            child: const Text('Settings'),
+          ),
         ],
       ),
-      body: BlocBuilder<PeopleCubit, PeopleState>(
-        builder: (context, state) => switch (state) {
-          PeopleInitial() || PeopleLoading() => const Center(child: CircularProgressIndicator()),
-          PeopleError(:final message) => ErrorView(
-            message,
-            onRetry: () => context.read<PeopleCubit>().retry(),
-          ),
-          PeopleLoaded() => _PeopleList(state),
-        },
+      // theme changes alone don't need new people, everything else does (reset included)
+      body: BlocListener<SettingsCubit, Settings>(
+        listenWhen: (a, b) =>
+            a.darkMode == b.darkMode ||
+            a.pageSize != b.pageSize ||
+            !listEquals(a.nationalities, b.nationalities),
+        listener: (context, _) => context.read<PeopleCubit>().load(),
+        child: BlocBuilder<PeopleCubit, PeopleState>(
+          builder: (context, state) => switch (state) {
+            PeopleInitial() || PeopleLoading() => const Center(child: CircularProgressIndicator()),
+            PeopleError(:final message) => ErrorView(
+              message,
+              onRetry: () => context.read<PeopleCubit>().retry(),
+            ),
+            PeopleLoaded() => _PeopleList(state),
+          },
+        ),
       ),
     );
   }
