@@ -20,3 +20,13 @@ The seed decides the people, the filter is ignored. Without the seed the filter 
 **No `total` in `info`:** there is only `seed`, `results`, `page`, `version`. The API never says how many people exist
 (it can generate as many as you want), so the Load more button can not know when to stop and can not show "20 of 300".
 It just asks for the next page every time.
+
+## Part 2
+
+**`as double` on `"-69.8246"`:** it throws `type 'String' is not a subtype of type 'double' in type cast`.
+`as` does not convert anything, it only checks the type. The right call is `double.parse(...)`. I use
+`double.parse(coords['latitude'].toString())` so it also works if one day the API sends a real number.
+
+**Ignoring `login.password` and the hashes:** a model should only read what the app uses. Every extra key is
+one more thing that can change type or disappear and crash the parser, and passwords are data we should not even
+hold in memory or save to the database by accident. Less fields also means less to test.
